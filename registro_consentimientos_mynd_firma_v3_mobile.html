@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de paciente Mynd</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --line:#d9deea;
+      --accent:#5b6cff;
+      --accent-2:#eef1ff;
+      --shadow: 0 12px 30px rgba(22, 28, 45, .08);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .hero{
+      background:linear-gradient(135deg,#ffffff 0%, #f3f5ff 100%);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:28px;
+      margin-bottom:20px;
+    }
+    .hero h1{margin:0 0 8px;font-size:clamp(1.8rem,3vw,2.6rem)}
+    .hero p{margin:0;color:var(--muted);max-width:900px}
+    .grid{display:grid;grid-template-columns:1fr;gap:20px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+    .section-title{
+      display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:1.25rem
+    }
+    .badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:30px;height:30px;border-radius:999px;background:var(--accent-2);color:var(--accent);font-weight:700;font-size:.92rem
+    }
+    .muted{color:var(--muted)}
+    .small{font-size:.95rem}
+    .legal{
+      background:#fbfcff;border:1px solid #e7ebf5;border-radius:16px;padding:18px;
+      max-height:520px;overflow:auto;
+    }
+    .legal h3{margin:18px 0 8px;font-size:1rem}
+    .legal p{margin:0 0 12px}
+    .legal ol,.legal ul{margin:0 0 12px 1.2rem;padding:0}
+    .legal li{margin:0 0 8px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field.full{grid-column:1 / -1}
+    label{font-weight:600;font-size:.95rem}
+    input, select, textarea{
+      width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+      background:white;font:inherit;color:inherit;
+    }
+    textarea{min-height:100px;resize:vertical}
+    .checks{display:grid;gap:12px}
+    .check{
+      display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:#fafbff;border:1px solid #e4e8f3;border-radius:14px
+    }
+    .check input{width:18px;height:18px;margin-top:2px}
+    .check strong{display:block}
+    .signature-area{
+      display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:start;
+    }
+    .sigbox{
+      border:2px dashed #bcc5dc;border-radius:16px;background:white;padding:14px
+    }
+    .sig-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    button{
+      border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;
+      background:var(--accent);color:white;
+    }
+    button.secondary{background:#eef1ff;color:#334155}
+    button.ghost{background:#f3f4f6;color:#111827}
+    canvas{
+      width:100%;height:260px;background:white;border-radius:12px;border:1px solid #d7dce8;
+      touch-action:none;
+    }
+    .pill{
+      display:inline-block;padding:6px 10px;border-radius:999px;background:#eefcf4;color:#146c43;font-size:.86rem;font-weight:700
+    }
+    .summary{
+      background:#f9fbff;border:1px solid #e6ecfa;border-radius:16px;padding:16px
+    }
+    .summary dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px}
+    .summary dt{font-weight:700}
+    .summary dd{margin:0;color:#334155}
+    .footer-actions{
+      display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:18px
+    }
+    .danger{color:#b91c1c}
+    .success{color:#0f9d58}
+    .divider{height:1px;background:var(--line);margin:18px 0}
+    @media (max-width: 860px){
+      .form-grid,.signature-area{grid-template-columns:1fr}
+      .wrap{padding:14px}
+      .card,.hero{padding:18px}
+    }
+    @media print{
+      body{background:#fff}
+      .wrap{max-width:none;padding:0}
+      .hero,.card{box-shadow:none}
+      .sig-toolbar,.footer-actions{display:none !important}
+      .legal{max-height:none;overflow:visible}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Registro de paciente Mynd</h1>
+      <p>
+        La información recabada se sujeta a nuestro Aviso de Privacidad relacionado con los datos personales,
+        recabados por Mynd, con la finalidad de formar el expediente clínico de cada paciente, conforme a la legislación aplicable.
+      </p>
+    </section>
+
+    <form id="myndForm" class="grid">
+      <section class="card">
+        <h2 class="section-title"><span class="badge">1</span> Datos generales</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="correo">Correo *</label>
+            <input id="correo" name="correo" type="email" placeholder="Tu dirección de correo electrónico" />
+          </div>
+          <div class="field">
+            <label for="fecha">Fecha *</label>
+            <input id="fecha" name="fecha" type="date" />
+          </div>
+          <div class="field full">
+            <label for="nombre">Nombre completo del paciente *</label>
+            <input id="nombre" name="nombre" type="text" />
+          </div>
+          <div class="field">
+            <label for="sexo">Sexo del paciente *</label>
+            <select id="sexo" name="sexo">
+              <option value="">Selecciona una opción</option>
+              <option>Hombre</option>
+              <option>Mujer</option>
+              <option>Prefiero no decirlo</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="estadoCivil">Estado civil del paciente *</label>
+            <select id="estadoCivil" name="estadoCivil">
+              <option value="">Selecciona una opción</option>
+              <option>Soltero(a)</option>
+              <option>Casado(a)</option>
+              <option>Divorciado(a)</option>
+              <option>Viudo(a)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edad">Edad del paciente *</label>
+            <input id="edad" name="edad" type="number" min="0" max="120" />
+          </div>
+          <div class="field">
+            <label for="ocupacion">Ocupación actual del paciente *</label>
+            <input id="ocupacion" name="ocupacion" type="text" />
+          </div>
+          <div class="field">
+            <label for="escolaridad">Escolaridad del paciente *</label>
+            <input id="escolaridad" name="escolaridad" type="text" />
+          </div>
+          <div class="field full">
+            <label for="direccion">Dirección del paciente o de la persona responsable en caso de ser menor de edad *</label>
+            <textarea id="direccion" name="direccion"></textarea>
+          </div>
+          <div class="field">
+            <label for="telefono">Teléfono del paciente o de la persona responsable en caso de ser menor de edad *</label>
+            <input id="telefono" name="telefono" type="tel" />
+          </div>
+          <div class="field full">
+            <label for="nombreEmergencia">En caso de emergencia, proporcione el nombre de la persona a la que se debe notificar (en caso de que el paciente sea menor de edad, la persona responsable asume esta responsabilidad, por lo que no es necesario contestar)</label>
+            <input id="nombreEmergencia" name="nombreEmergencia" type="text" />
+          </div>
+          <div class="field">
+            <label for="parentescoEmergencia">Parentesco con contacto de emergencia</label>
+            <input id="parentescoEmergencia" name="parentescoEmergencia" type="text" />
+          </div>
+          <div class="field">
+            <label for="telefonoEmergencia">Teléfono del contacto de emergencia</label>
+            <input id="telefonoEmergencia" name="telefonoEmergencia" type="tel" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="badge">2</span> Consentimiento informado</h2>
+        <div class="legal">
+          <p><strong>CONSENTIMIENTO INFORMADO</strong></p>
+          <p>
+            El consentimiento informado en psicología se puede entender como el proceso en el que se proporciona, tanto de forma oral como escrita, la información al paciente sobre el tratamiento que quiere recibir. De esta forma podrá decidir libremente si desea o no iniciar la terapia, siendo consciente de sus potenciales beneficios y, también, los riesgos que el tratamiento puede implicar.
+          </p>
+          <p><strong>EL/LA QUE SUSCRIBE MANIFIESTO:</strong></p>
+          <p>
+            Que en la fecha asentada en este documento, he proporcionado mis datos personales: nombre, sexo, estado civil, edad, ocupación, escolaridad, dirección, teléfono, correo electrónico y contacto de emergencia; los cuales son verídicos.
+          </p>
+          <p>
+            Manifiesto que la persona profesionista de la salud a cargo de mi tratamiento me ha explicado el proceso y tratamiento psicológico que voluntariamente recibiré; por ello expreso mi compromiso para:
+          </p>
+          <ol>
+            <li>Asistir de manera constante a las sesiones terapéuticas que se consideren necesarias de acuerdo a mi valoración psicológica.</li>
+            <li>Realizar el pago correspondiente conforme a la tabla de costos visible en la recepción del consultorio. Lo anterior, al concluir cada sesión, salvo que se acuerde por escrito otra modalidad.</li>
+            <li>En caso de no poder asistir, avisar con 24 horas de anticipación a la cita programada para no tener una penalidad en el costo del tratamiento, pues de lo contrario o si no se asiste sin previo aviso en más de dos ocasiones, se cobrará la sesión en su totalidad.</li>
+            <li>Concluir mi proceso psicológico cuando la especialista me lo indique, sin embargo, siempre tendré la libre decisión de terminarlo en el momento que yo lo requiera asumiendo la responsabilidad que de ello se derive.</li>
+          </ol>
+          <p>
+            Asimismo, se me ha informado que con fundamento en el Código de Ética del Psicólogo en México, así como la Ley Federal de Protección de Datos en Posesión de Particulares:
+          </p>
+          <ol>
+            <li>Mis datos serán confidenciales y guardados bajo un secreto profesional, así como, el expediente que se genere a partir de la primera entrevista psicológica aplicada.</li>
+            <li>La persona profesionista tiene la obligación legal de revelar ante las instancias oportunas información confidencial en aquellas situaciones que pudieran representar un riesgo grave para mí o terceras personas, si tuviera conocimiento de la comisión actual o futura de un delito contra mí mismo/a u otras personas, o bien porque así fuera ordenado judicialmente; en este último caso, se proporcionará sólo aquella información que sea relevante para el asunto en cuestión manteniendo la confidencialidad de cualquier otra información.</li>
+            <li>Tengo, como paciente, el derecho de interrumpir la intervención cuando desee.</li>
+            <li>El presente consentimiento podrá ser revocado libremente y por escrito en cualquier momento, y sin expresión de la causa.</li>
+          </ol>
+          <p><strong>EN RELACIÓN CON MI TRATAMIENTO:</strong></p>
+          <ol type="a">
+            <li>Declaro que soy mayor de edad y comprendo las cláusulas de este consentimiento.</li>
+            <li>Comprendo y acepto que los servicios constituyen acompañamiento psicológico profesional y no sustituyen tratamiento médico, psiquiátrico, ni de emergencia. En caso de requerir atención médica o psiquiátrica, seré referido a un profesional adecuado.</li>
+            <li>Comprendo también que los servicios psicológicos son un proceso de acompañamiento que no garantizan resultados específicos y que la responsabilidad final sobre las decisiones personales recaen en mi.</li>
+            <li>Comprendo que la persona profesionista a cargo de mi tratamiento podrá suspender o concluir el servicio si existe riesgo para la integridad física o emocional de alguna de las partes, o si incumplo de manera reiterada las normas básicas de convivencia o las obligaciones establecidas en este documento.</li>
+            <li>En caso de que el servicio contratado incluya tratamientos de neuromodulación, el paciente y/o su representante legal deberá firmar, de manera previa al inicio del procedimiento, el Consentimiento Informado para Mapeo Cerebral (QEEG) y Neurofeedback. Dicho documento contiene la descripción detallada de las características, objetivos, beneficios, posibles riesgos y alternativas de los procedimientos a realizar. La prestación de estos servicios estará condicionada a la firma de dicho consentimiento, sin el cual no podrá llevarse a cabo el tratamiento correspondiente.</li>
+          </ol>
+          <p><strong>EN CASO DE QUE EL PACIENTE SEA MENOR DE EDAD</strong></p>
+          <ol type="a">
+            <li>Declaro que comprendo y me sujeto a las mismas cláusulas de este consentimiento, siendo el padre, madre o tutor legal del/de la usuario(a) menor de edad que recibirá los servicios.</li>
+            <li>Firmo este documento, asumiendo la responsabilidad legal y económica de este tratamiento, comprometiéndome a participar activamente en los procesos de orientación familiar cuando se requiera.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="badge">3</span> Aviso de privacidad y confidencialidad para paciente</h2>
+        <div class="legal">
+          <p><strong>AVISO DE PRIVACIDAD Y CONFIDENCIALIDAD PARA PACIENTE</strong></p>
+          <p>
+            Su privacidad y datos personales son nuestra prioridad, es por ello que de conformidad con lo dispuesto por el artículo 6, apartado A, fracción II y 16, párrafo segundo de la Constitución Política de los Estados Unidos Mexicanos, así como lo señalado en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (en adelante LFPDPPP) en sus artículos 15 y 16, hacemos de su conocimiento lo siguiente:
+          </p>
+
+          <p><strong>1. RESPONSABLE DE LA PROTECCION DE SUS DATOS PERSONALES:</strong></p>
+          <p>a) Oficinas: Mynd, con domicilio en Montenegro No. 2007-C, código postal 20115, en Trojes de Oriente II, Aguascalientes, Ags.</p>
+          <p>b) Responsable: La licenciada en psicología Laura Itzel Márquez Salinas, con número de cédula profesional 12001761, con domicilio señalado en el inciso anterior, es responsable del tratamiento legítimo y adecuado de sus datos personales.</p>
+          <p>c) Cómo contactarnos: enviar dudas o comentarios mediante correo electrónico myndags@gmail.com o a través de nuestro número telefónico 449-545-88-36.</p>
+
+          <p><strong>2. QUÉ DATOS PERSONALES RECABAMOS Y DE DÓNDE:</strong></p>
+          <p>✓ Para integrar el expediente clínico psicológico, utilizaremos los siguientes datos personales:</p>
+          <ul>
+            <li>Datos de identificación: Nombre(s) completo(s), edad, sexo y estado civil.</li>
+            <li>Datos de contacto: Domicilio, teléfono celular, correo electrónico y nombre y teléfono de alguna persona para casos de emergencia y su relación o parentesco.</li>
+            <li>Datos laborales: Ocupación actual.</li>
+            <li>Datos académicos: Escolaridad actual.</li>
+            <li>Algún otro dato que el Profesional responsable de su atención requiera.</li>
+          </ul>
+
+          <p><strong>3. DATOS PERSONALES SENSIBLES:</strong></p>
+          <p>✓ Además de los datos personales mencionados anteriormente, para las finalidades informadas en el presente aviso de privacidad, le comunicamos que es posible que solicitamos los siguientes datos personales considerados como sensibles, que requieren de especial protección:</p>
+          <ul>
+            <li>Datos sobre creencias religiosas, filosóficas o morales, orientación política.</li>
+            <li>Datos de salud.</li>
+            <li>Datos sobre vida sexual.</li>
+            <li>Datos de origen étnico o racial.</li>
+            <li>Antecedentes clínico médicos, psicoterapéuticos y en salud mental.</li>
+            <li>Algún otro dato que el Profesional responsable de su servicio requiera.</li>
+          </ul>
+
+          <p><strong>4. CÓMO PUEDE LIMITAR EL USO O DIVULGACION DE SUS DATOS PERSONALES:</strong></p>
+          <p>a) De conformidad con lo que establece el artículo 9 de la LFPDPPP en cita, requerimos de su consentimiento expreso y por escrito al final de este documento para el tratamiento de sus datos personales sensibles, por lo que le solicitamos que lo lea cuidadosamente, y le invitamos a que si tiene dudas se ponga en contacto con nosotros para aclararlas, una vez hecho lo anterior le solicitamos indique que acepta el tratamiento de sus datos personales y firme el aviso de privacidad, el cual será enviado al correo proporcionado.</p>
+          <p>b) Usted puede limitar el tratamiento de sus datos personales, mediante una solicitud para el ejercicio de los derechos ARCO (acceso, rectificación, cancelación y oposición de datos personales).</p>
+
+          <p><strong>5. CÓMO HACER VÁLIDOS SUS DERECHOS “ARCO” (ACCEDER, RECTIFICAR, CANCELAR U OPONERSE AL TRATAMIENTO DE SUS DATOS PERSONALES):</strong></p>
+          <p>a) Usted tiene derecho de acceder a sus datos personales que poseemos y a los detalles del tratamiento de los mismos y las transferencias que realicemos de los mismos; así como a rectificarlos en caso de ser inexactos o incompletos; cancelarlos cuando considere que no se requieren para alguna de las finalidades señalados en el presente aviso de privacidad, estén siendo utilizados para finalidades no consentidas o haya finalizado la relación con este centro psicológico; o bien, oponerse al tratamiento de los mismos para fines específicos.</p>
+          <p>b) Los mecanismos que se han implementado para el ejercicio de los derechos “ARCO” son a través de la presentación de la solicitud para el ejercicio de los derechos ARCO respectiva:</p>
+          <ul>
+            <li>El trámite consiste en: 1. Solicitar el formato de solicitud para el ejercicio de los derechos ARCO en recepción. 2. Imprima y llene tal como se indica en las especificaciones del formato y firmar con tinta azul. 3. Presentar documento original que acredite la identidad del titular para ser escaneado; si el trámite lo está realizando un tercero, enviar documento que acredite la personalidad del individuo y representación legal del mismo. Es importante que durante el procedimiento se pueden requerir diversos documentos, y en su caso, el pago de derecho por costos de reproducción de la información.</li>
+            <li>De conformidad con el artículo 32 de la LFPDPPP, los plazos para brindarle seguimiento y atención son los siguientes: 20 días contados desde la fecha en que se recibió lo la solicitud, plazo que podrá ampliarse por un período igual de 20 días de conformidad a los supuestos señalados en la LFPDPPP.</li>
+            <li>La solicitud podrá no ser procedente de acuerdo al Capítulo IV, articulo 34 de la LFPDPPP. Sin embargo, con independencia de que sea procedente o no la solicitud para el ejercicio de los derechos ARCO, o si obran o no los datos en nuestras bases y archivos, siempre recibirá una respuesta donde se le informará cualquiera de los supuestos.</li>
+            <li>Para mayor información, favor de comunicarse a través de los medios de comunicación señalados en líneas que anteceden.</li>
+          </ul>
+
+          <p><strong>6. CÓMO PUEDE REVOCAR SU CONSENTIMIENTO PARA EL TRATAMIENTO DE SUS DATOS:</strong></p>
+          <p>En todo momento, usted podrá revocar el consentimiento que nos ha otorgado para el tratamiento de sus datos personales, a fin de que dejemos de hacer uso de los mismos. Para ello, es necesario que presente su petición por correo electrónico a myndags@gmail.com.</p>
+
+          <p><strong>7. SUS DATOS PUEDEN SER TRANSFERIDOS O SER COMPARTIDOS CON TERCEROS:</strong></p>
+          <p>a) Sus datos personales pueden ser transferidos y tratados dentro y fuera del país, por personas distintas a esta clínica psicológica. En ese sentido, su información puede ser compartida siempre con fines no lucrativos y de completa licitud.</p>
+          <p>b) Nos comprometemos a no transferir su información personal a terceros sin su consentimiento, salvo las excepciones previstas en el artículo 37 de la LFPDPPP, así como a realizar esta transferencia en los términos que fija la ley:</p>
+          <p>"Artículo 37 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares:</p>
+          <p>I. Cuando la transferencia esté prevista en una Ley o Tratado en los que México sea parte;</p>
+          <p>II. Cuando la transferencia sea necesaria para la prevención o el diagnóstico médico, la prestación de asistencia sanitaria, tratamiento médico o la gestión de servicio sanitarios;</p>
+          <p>III. Cuando la transferencia sea efectuada a sociedades controladoras, subsidiarias, o afiliadas bajo en control común del responsable, o a una sociedad matriz o a cualquier sociedad del mismo grupo del responsable que opere bajo los mismos procesos y políticas internas;</p>
+          <p>IV. Cuando la transferencia sea necesaria por virtud de un contrato celebrado o por celebrar en interés del titular, por el responsable y un tercero;</p>
+          <p>V. Cuando la transferencia sea necesaria o legalmente exigida para la salvaguarda de un interés público, o para la procuración o administración de justicia.</p>
+          <p>VI. Cuando la transferencia sea precisa para el reconocimiento, ejercicio o defensa de un derecho en un proceso judicial, y;</p>
+          <p>VII. Cuando la transferencia sea precisa para el mantenimiento o cumplimiento de una relación jurídica entre el responsable y el titular."</p>
+
+          <p><strong>8. MODIFICACIONES AL AVISO DE PRIVACIDAD:</strong></p>
+          <p>a) Nos reservamos el derecho de efectuar en cualquier momento modificaciones o actualizaciones al presente aviso de privacidad, para la atención de obligaciones legislativas, políticas internas o nuevos requerimientos para la prestación u ofrecimiento de nuestros servicios.</p>
+          <p>b) Estas modificaciones estarán disponibles al público a través de los siguientes medios:</p>
+          <ul>
+            <li>Anuncios visibles en recepción.</li>
+            <li>Se las haremos llegar al último correo electrónico que nos haya proporcionado.</li>
+          </ul>
+
+          <p><strong>9. ANTE QUIÉN PUEDE PRESENTAR SUS QUEJAS Y DENUNCIAS POR EL TRATAMIENTO INDEBIDO DE SUS DATOS PERSONALES:</strong></p>
+          <p>Si usted considera que su derecho de protección de datos personales ha sido lesionado por alguna conducta, actuaciones o respuestas por parte de Mynd; o si presume que existe alguna violación a las disposiciones previstas en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, podrá interponer la queja o denuncia correspondiente ante el Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales, para mayor información visite www.inai.org.mx.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="badge">4</span> Política de Confirmación y Asistencia</h2>
+        <div class="legal">
+          <p><strong>Política de Confirmación y Asistencia</strong></p>
+          <p>En Mynd cuidamos profundamente el tiempo de cada paciente y de nuestro equipo terapéutico.</p>
+          <p>Las citas deben confirmarse con al menos 24 horas de anticipación.</p>
+          <p>Si la cita no se confirma en ese periodo, el espacio se liberará automáticamente sin penalización y podrá asignarse a otra persona.</p>
+          <p>Reagendaciones realizadas con menos de 6 horas de anticipación se consideran inasistencia parcial y generan un cargo del 50% del valor de la sesión.</p>
+          <p>Si la cita fue confirmada y no se asiste, se aplicará un cargo del 100% del valor de la sesión.</p>
+          <p>Cancelaciones o reagendaciones realizadas con menos de 2 horas de anticipación, así como no presentarse después de haber confirmado, generan el cobro total (100%) de la sesión.</p>
+          <p><strong>En el caso de paquetes:</strong></p>
+          <p>Si la sesión no se confirma con 24 horas de anticipación, se cancelará sin penalización; sin embargo, el espacio podrá asignarse a otra persona y no se garantiza disponibilidad para reprogramar en el mismo horario.</p>
+          <p>Si la sesión fue confirmada y no se asiste, la sesión se considerará tomada y se descontará del paquete correspondiente.</p>
+          <p><strong>Puntualidad y duración de las sesiones</strong></p>
+          <p>Todas las sesiones cuentan con una tolerancia máxima de 15 minutos después de la hora programada.</p>
+          <p>Si el retraso supera los 15 minutos, la sesión podrá considerarse como inasistencia según los lineamientos anteriores.</p>
+          <p>Esta medida nos permite ejecutar adecuadamente la planeación clínica y respetar el tiempo de todos los pacientes.</p>
+          <p><strong>Horarios para confirmaciones y cambios</strong></p>
+          <p>Las confirmaciones, cancelaciones o modificaciones de cita deberán realizarse dentro de nuestro horario de atención:</p>
+          <p>Lunes a viernes de 11:00 am a 8:00 pm</p>
+          <p>Sábados de 10:00 am a 2:00 pm</p>
+          <p>Los mensajes recibidos fuera de este horario se considerarán como enviados al siguiente día hábil.</p>
+          <p>Entendemos que pueden presentarse situaciones de fuerza mayor como enfermedad o accidente. En estos casos, agradecemos que nos lo comuniques lo antes posible para poder revisar la situación de manera excepcional y a consideración de la clínica.</p>
+          <p>Agradecemos que, si sabes que no podrás asistir, nos avises con tiempo. Esto nos permite ofrecer el espacio a alguien más que lo necesita.</p>
+          <p>Gracias por cuidar tu proceso y el compromiso terapéutico.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="badge">5</span> Aceptaciones obligatorias</h2>
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="aceptaConsentimiento" />
+            <span><strong>HE LEÍDO EL CONSENTIMIENTO INFORMADO Y LO ACEPTO EN TODOS SUS TÉRMINOS *</strong></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="aceptaPrivacidad" />
+            <span><strong>HE LEÍDO EL AVISO DE PRIVACIDAD Y LO ACEPTO EN TODOS SUS TÉRMINOS *</strong></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="aceptaPoliticas" />
+            <span><strong>HE LEÍDO LA POLÍTICA DE CONFIRMACIÓN Y ASISTENCIA Y LA ACEPTO EN TODOS SUS TÉRMINOS *</strong></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="badge">6</span> Firma digital</h2>
+        <div class="signature-area">
+          <div>
+            <div class="sigbox">
+              <p class="small muted" style="margin-top:0">
+                Firma dentro del recuadro con el dedo, touchpad, mouse o una pluma digital.
+                La firma se habilita una vez marcadas todas las aceptaciones obligatorias.
+              </p>
+              <canvas id="signatureCanvas" aria-label="Área de firma"></canvas>
+              <div class="sig-toolbar">
+                <button type="button" class="secondary" id="clearSignature">Borrar firma</button>
+                <button type="button" class="ghost" id="saveSignature">Guardar firma</button>
+              </div>
+              <input type="hidden" name="firmaBase64" id="firmaBase64" />
+            </div>
+          </div>
+
+          <div>
+            <div class="summary">
+              <span class="pill">Resumen de aceptación</span>
+              <div class="divider"></div>
+              <dl>
+                <dt>Nombre firmado:</dt><dd id="resNombre">—</dd>
+                <dt>Correo:</dt><dd id="resCorreo">—</dd>
+                <dt>Fecha:</dt><dd id="resFecha">—</dd>
+                <dt>Estatus:</dt><dd id="estadoFirma" class="danger">Faltan aceptaciones o firma guardada</dd>
+              </dl>
+            </div>
+
+            <div class="field" style="margin-top:16px">
+              <label for="nombreFirmante">Nombre de quien firma</label>
+              <input id="nombreFirmante" name="nombreFirmante" type="text" placeholder="Paciente, madre, padre o tutor legal" />
+            </div>
+
+            <div class="field" style="margin-top:14px">
+              <label for="relacionFirmante">Relación con el paciente</label>
+              <input id="relacionFirmante" name="relacionFirmante" type="text" placeholder="Paciente / Madre / Padre / Tutor legal" />
+            </div>
+
+            <div class="field" style="margin-top:14px">
+              <label for="lugarFirma">Lugar</label>
+              <input id="lugarFirma" name="lugarFirma" type="text" placeholder="Aguascalientes, Ags." />
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <button type="button" class="secondary" onclick="window.print()">Imprimir / Guardar en PDF</button>
+          <button type="submit" id="submitBtn">Finalizar documento</button>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('myndForm');
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+    const clearBtn = document.getElementById('clearSignature');
+    const saveBtn = document.getElementById('saveSignature');
+    const hiddenSignature = document.getElementById('firmaBase64');
+    const estadoFirma = document.getElementById('estadoFirma');
+    const requiredChecks = [
+      document.getElementById('aceptaConsentimiento'),
+      document.getElementById('aceptaPrivacidad'),
+      document.getElementById('aceptaPoliticas')
+    ];
+
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#111827';
+    }
+
+    let drawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    let hasDrawnStroke = false;
+
+    function areChecksComplete() {
+      return requiredChecks.every(cb => cb.checked);
+    }
+
+    function updateSummary() {
+      document.getElementById('resNombre').textContent =
+        document.getElementById('nombreFirmante').value || document.getElementById('nombre').value || '—';
+      document.getElementById('resCorreo').textContent =
+        document.getElementById('correo').value || '—';
+      document.getElementById('resFecha').textContent =
+        document.getElementById('fecha').value || '—';
+
+      const hasSignature = !!hiddenSignature.value;
+      if (areChecksComplete() && hasSignature) {
+        estadoFirma.textContent = 'Listo: aceptaciones completas y firma guardada';
+        estadoFirma.className = 'success';
+      } else if (!areChecksComplete()) {
+        estadoFirma.textContent = 'Faltan aceptaciones obligatorias';
+        estadoFirma.className = 'danger';
+      } else {
+        estadoFirma.textContent = 'Aceptaciones completas, falta guardar la firma';
+        estadoFirma.className = 'danger';
+      }
+    }
+
+    function getPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    function startDraw(event) {
+      if (!areChecksComplete()) return;
+      event.preventDefault();
+      drawing = true;
+      hiddenSignature.value = '';
+      updateSummary();
+      const point = getPoint(event);
+      lastX = point.x;
+      lastY = point.y;
+      if (canvas.setPointerCapture && event.pointerId !== undefined) {
+        canvas.setPointerCapture(event.pointerId);
+      }
+    }
+
+    function draw(event) {
+      if (!drawing || !areChecksComplete()) return;
+      event.preventDefault();
+      const point = getPoint(event);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+      lastX = point.x;
+      lastY = point.y;
+      hasDrawnStroke = true;
+    }
+
+    function endDraw(event) {
+      if (event) event.preventDefault();
+      drawing = false;
+    }
+
+    canvas.addEventListener('pointerdown', startDraw, { passive: false });
+    canvas.addEventListener('pointermove', draw, { passive: false });
+    canvas.addEventListener('pointerup', endDraw, { passive: false });
+    canvas.addEventListener('pointerleave', endDraw, { passive: false });
+    canvas.addEventListener('pointercancel', endDraw, { passive: false });
+
+    clearBtn.addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hiddenSignature.value = '';
+      hasDrawnStroke = false;
+      updateSummary();
+    });
+
+    saveBtn.addEventListener('click', () => {
+      if (!areChecksComplete()) {
+        alert('Primero marca todas las aceptaciones obligatorias.');
+        return;
+      }
+      if (!hasDrawnStroke) {
+        alert('Primero realiza la firma dentro del recuadro.');
+        return;
+      }
+      hiddenSignature.value = canvas.toDataURL('image/png');
+      updateSummary();
+      alert('Firma guardada correctamente.');
+    });
+
+    form.addEventListener('input', updateSummary);
+    requiredChecks.forEach(cb => cb.addEventListener('change', updateSummary));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!areChecksComplete()) {
+        alert('Para finalizar, debes aceptar todos los documentos.');
+        return;
+      }
+      if (!hiddenSignature.value) {
+        alert('Debes guardar la firma antes de finalizar.');
+        return;
+      }
+      alert('Documento completado. Puedes imprimirlo o guardarlo en PDF desde tu navegador.');
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    document.getElementById('fecha').valueAsDate = new Date();
+    document.getElementById('lugarFirma').value = 'Aguascalientes, Ags.';
+    updateSummary();
+  </script>
+</body>
+</html>
